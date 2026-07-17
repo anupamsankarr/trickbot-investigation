@@ -1,0 +1,15 @@
+type,value,context,first_seen_frame,confidence
+ip,36.89.106.69,Primary C2 - initial beacon and credential exfil gate (/81/, /83/),1561,high
+ip,203.176.135.102,Secondary C2 - port 8082 - beacon from both workstation and DC (/90/),2356,high
+ip,162.216.0.163,Payload delivery server - hosts disguised PE32 executables over port 80,4030,high
+domain,catbomber.net,Victim domain (lab environment),,informational
+domain,mail.catbomber.net,Mail server referenced in exfiltrated POP3 credentials,,informational
+sha256,934c84524389ecfb3b1dfcb28f9697a2b52ea0ebcaa510469f0d2d9086bcc79a,imgpaper.png - disguised PE32 TrickBot loader,4030,high
+sha256,4e76d73f3b303e481036ada80c2eeba8db2f306cbc9323748560843c80b2fed1,cursor.png - disguised PE32 TrickBot loader,9236,high
+uri_pattern,/81/,TrickBot credential exfiltration gate,1600,high
+uri_pattern,/83/,TrickBot beacon/check-in gate,1561,medium
+uri_pattern,/90/,TrickBot secondary exfil / lateral movement confirmation gate,2356,high
+filename,imgpaper.png,Disguised PE32 executable (true type: Windows GUI PE32),4030,high
+filename,cursor.png,Disguised PE32 executable (true type: Windows GUI PE32),9236,high
+useragent,"Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.1; Win64; x64; Trident/7.0; .NET CLR 2.0.50727; SLCC2; .NET CLR 3.5.30729; .NET CLR 4.0E)",TrickBot HTTP client fingerprint - anomalous on modern hosts,1600,medium
+credential,phillip.ghent / gh3ntf@st (POP3 mail.catbomber.net:995),Cleartext credential exfiltrated via mail-stealer module,1600,high

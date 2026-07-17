@@ -1,0 +1,30 @@
+# TrickBot Detection Rules — derived from PCAP analysis in this investigation
+# Format: Suricata / Snort compatible
+# NOTE: Tune $HOME_NET / $EXTERNAL_NET to your environment before deployment.
+#       These rules are based on artifacts from a single sample/campaign and should
+#       be supplemented with a maintained threat-intel feed for production use.
+
+# --- C2 beacon / exfil gate patterns ---
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"TRICKBOT C2 Exfil Gate /81 (credential exfil)"; flow:established,to_server; content:"POST"; http_method; content:"/81"; http_uri; sid:1000001; rev:1; classtype:trojan-activity;)
+
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"TRICKBOT C2 Beacon Gate /83"; flow:established,to_server; content:"POST"; http_method; content:"/83"; http_uri; sid:1000002; rev:1; classtype:trojan-activity;)
+
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"TRICKBOT C2 Exfil Gate /90 (lateral movement confirmation)"; flow:established,to_server; content:"POST"; http_method; content:"/90"; http_uri; sid:1000003; rev:1; classtype:trojan-activity;)
+
+# --- Known C2 infrastructure from this investigation ---
+alert ip $HOME_NET any -> 36.89.106.69 any (msg:"TRICKBOT Known C2 IP Contact"; sid:1000004; rev:1; classtype:trojan-activity;)
+
+alert tcp $HOME_NET any -> 203.176.135.102 8082 (msg:"TRICKBOT Secondary C2 Port Contact"; sid:1000005; rev:1; classtype:trojan-activity;)
+
+alert ip $HOME_NET any -> 162.216.0.163 any (msg:"TRICKBOT Payload Delivery Server Contact"; sid:1000006; rev:1; classtype:trojan-activity;)
+
+# --- Disguised executable delivery (image-extension mismatch) ---
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"TRICKBOT Executable Disguised as Image (imgpaper.png)"; flow:established,to_client; content:"MZ"; http_server_body; content:"imgpaper.png"; http_uri; sid:1000007; rev:1; classtype:trojan-activity;)
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"TRICKBOT Executable Disguised as Image (cursor.png)"; flow:established,to_client; content:"MZ"; http_server_body; content:"cursor.png"; http_uri; sid:1000008; rev:1; classtype:trojan-activity;)
+
+# --- Cleartext credential exfiltration pattern (protocol://host:port|user|pass) ---
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"TRICKBOT Cleartext Mail Credential Exfiltration"; flow:established,to_server; content:"POST"; http_method; content:"pop3://"; http_client_body; sid:1000009; rev:1; classtype:credential-theft;)
+
+# --- Domain Controller egress anomaly (deploy as a policy/behavioral rule, not signature-based) ---
+# alert ip $DC_HOSTS any -> $EXTERNAL_NET any (msg:"POLICY - Domain Controller Initiating External Connection"; sid:1000010; rev:1; classtype:policy-violation;)
